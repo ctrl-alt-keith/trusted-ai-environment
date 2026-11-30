@@ -30,11 +30,3 @@ evidence. They are intentionally not stored in the bundle in this MVP.
 4. Optional evidence relationships are represented in `relations.jsonl`.
 5. A local synthesis stub reads chunks and relations, then emits a generated
    report outside the bundle.
-
-## Non-Goals
-
-This repository does not implement LKE provisioning, model serving, real
-adapters, enterprise wiki access, log store access, issue tracker access,
-version-control access, embeddings, vector databases, chatbot UI, persistent
-knowledge bases, autonomous actions, work-specific config, or secret handling
-beyond documentation placeholders.
