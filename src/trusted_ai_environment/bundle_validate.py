@@ -43,7 +43,7 @@ class ValidationError(Exception):
 
 def _host_ip(hostname: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None:
     """Parse ordinary, scoped, abbreviated, and integer-form IP hostnames."""
-    decoded = unquote(hostname).removesuffix("%")
+    decoded = unquote(hostname).removesuffix(".").removesuffix("%")
     if "%" in decoded:
         decoded = decoded.split("%", 1)[0]
     try:

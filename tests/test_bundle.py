@@ -420,6 +420,8 @@ class BundleValidationTests(unittest.TestCase):
             "http://printer.local/private",
             "http://LOCAL./private",
             "http://127.0.0.2/private",
+            "http://127.0.0.1./private",
+            "http://10.0.0.1./private",
             "http://0.0.0.0/private",
             "http://169.254.169.254/latest/meta-data",
             "http://[::1]/private",
