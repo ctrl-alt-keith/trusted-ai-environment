@@ -95,10 +95,10 @@ values are `source`, `extracted`, and `synthetic`.
   invalid.
 - Bundle files must not contain internal-looking HTTP(S) URLs or suspicious
   public-safety markers, including URLs hidden by JSON string escapes. URL
-  validation rejects private, loopback, link-local, and unspecified hosts,
-  including decimal, hexadecimal, dotted octal, and abbreviated IPv4 forms,
-  `localhost` and its subdomains, and link-local `.local` names,
-  as well as hostnames containing `internal`, `intranet`, or `corp` markers.
+  validation rejects private, loopback, link-local, and unspecified addresses,
+  local hostnames, and hostnames containing `internal`, `intranet`, or `corp`
+  markers. The validator owns exact host parsing and classification details:
+  [`_host_ip` and `contains_internal_url`](../src/trusted_ai_environment/bundle_validate.py).
 
 ## Supported Item Kinds
 
