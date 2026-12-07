@@ -47,9 +47,11 @@ source and item IDs, title, text, location, time, chunker identity, token
 estimate, chunk hash, sensitivity, and metadata so arc workers can consume
 chunks with minimal joins.
 
-Every schema `date-time` field in the bundle must use RFC3339 syntax with a
-timezone offset. Use `Z` for UTC in bundle examples and generated test data;
-naive values without a timezone fail validation.
+Every schema `date-time` field accepts a restricted RFC3339 calendar form with an
+explicit `Z` or numeric `±HH:MM` offset. The local validator requires uppercase
+`T` and `Z` and seconds from `00` through `59`; it does not accept leap seconds
+or lowercase `t`/`z`. Offset hours must be `00`–`23` and minutes `00`–`59`.
+Use `Z` for UTC in bundle examples and generated test data.
 
 `relations.jsonl` uses nested endpoints:
 

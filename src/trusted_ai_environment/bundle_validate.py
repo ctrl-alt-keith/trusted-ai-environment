@@ -24,9 +24,9 @@ JSONL_FILES = {
     "relations.jsonl": "relation.schema.json",
 }
 URL_PATTERN = re.compile(r"https?://[^\s)\"']+", re.IGNORECASE)
-RFC3339_DATE_TIME = re.compile(
+SUPPORTED_DATE_TIME = re.compile(
     r"\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
-    r"(?:\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})?\Z"
+    r"(?:\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])?\Z"
 )
 SUSPICIOUS_MARKERS = (
     "real ticket",
@@ -208,7 +208,7 @@ def validate_schema(schema: dict[str, Any], value: Any, path: str) -> list[str]:
         if pattern and not re.search(pattern, value):
             errors.append(f"{path}: does not match pattern {pattern!r}")
         if schema.get("format") == "date-time":
-            if not RFC3339_DATE_TIME.fullmatch(value):
+            if not SUPPORTED_DATE_TIME.fullmatch(value):
                 errors.append(f"{path}: invalid date-time")
             else:
                 try:
