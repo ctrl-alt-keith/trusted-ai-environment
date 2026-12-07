@@ -51,8 +51,8 @@ sensitivity. Chunks are the primary arc input, so each chunk includes enough
 title, time, location, chunker, hash, and sensitivity metadata for downstream
 workers to consume it without constant joins.
 
-All bundle `date-time` fields must include an explicit timezone offset. The
-checked-in examples use RFC3339 UTC timestamps ending in `Z`, and naive values
+All bundle `date-time` fields must use RFC3339 syntax with an explicit timezone
+offset. The checked-in examples use UTC timestamps ending in `Z`; naive values
 such as `2026-01-15T12:00:00` fail validation.
 
 Relations are source-observed or synthetic-observed links between existing

@@ -96,6 +96,23 @@ class BundleValidationTests(unittest.TestCase):
 
         self.assertIn("bundle.json.created_at: date-time must include a timezone", errors)
 
+    def test_non_rfc3339_bundle_timestamps_are_rejected(self) -> None:
+        for timestamp in (
+            "2026-01-15 12:00:00+00:00",
+            "2026-W03-4T12:00:00+00:00",
+        ):
+            with self.subTest(timestamp=timestamp), tempfile.TemporaryDirectory() as tmp:
+                bundle_dir = Path(tmp) / "bundle"
+                create_fake_bundle(bundle_dir)
+                bundle = load_json(bundle_dir / "bundle.json")
+                bundle["created_at"] = timestamp
+                write_json(bundle_dir / "bundle.json", bundle)
+                write_checksums(bundle_dir)
+
+                errors = validate_bundle(bundle_dir)
+
+                self.assertIn("bundle.json.created_at: invalid date-time", errors)
+
     def test_invalid_jsonl_after_blank_line_reports_physical_line_number(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "items.jsonl"

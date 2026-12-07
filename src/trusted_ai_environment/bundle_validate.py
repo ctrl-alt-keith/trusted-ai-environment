@@ -24,6 +24,10 @@ JSONL_FILES = {
     "relations.jsonl": "relation.schema.json",
 }
 URL_PATTERN = re.compile(r"https?://[^\s)\"']+", re.IGNORECASE)
+RFC3339_DATE_TIME = re.compile(
+    r"\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
+    r"(?:\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})?\Z"
+)
 SUSPICIOUS_MARKERS = (
     "real ticket",
     "real incident",
@@ -204,13 +208,16 @@ def validate_schema(schema: dict[str, Any], value: Any, path: str) -> list[str]:
         if pattern and not re.search(pattern, value):
             errors.append(f"{path}: does not match pattern {pattern!r}")
         if schema.get("format") == "date-time":
-            try:
-                parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-            except ValueError:
+            if not RFC3339_DATE_TIME.fullmatch(value):
                 errors.append(f"{path}: invalid date-time")
             else:
-                if parsed.utcoffset() is None:
-                    errors.append(f"{path}: date-time must include a timezone")
+                try:
+                    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+                except ValueError:
+                    errors.append(f"{path}: invalid date-time")
+                else:
+                    if parsed.utcoffset() is None:
+                        errors.append(f"{path}: date-time must include a timezone")
 
     if isinstance(value, int) and "minimum" in schema and value < schema["minimum"]:
         errors.append(f"{path}: must be >= {schema['minimum']}")
