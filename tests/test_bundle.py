@@ -8,7 +8,6 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
-from unittest import mock
 
 from trusted_ai_environment.bundle_validate import (
     ValidationError,
