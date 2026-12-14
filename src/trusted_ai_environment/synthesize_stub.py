@@ -6,6 +6,7 @@ import argparse
 from collections import Counter
 import os
 from pathlib import Path
+import stat
 import tempfile
 from typing import Any
 
@@ -92,6 +93,8 @@ def write_report(path: Path, report: str) -> None:
     temporary_path = Path(temporary_name)
     try:
         temporary_path.write_text(report, encoding="utf-8")
+        if path.is_file():
+            temporary_path.chmod(stat.S_IMODE(path.stat().st_mode))
         os.replace(temporary_path, path)
     finally:
         temporary_path.unlink(missing_ok=True)
@@ -109,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
         output_path = args.output.resolve()
         if output_path == bundle_root or bundle_root in output_path.parents:
             raise ValueError("report output must be outside the input bundle")
-        write_report(args.output, report)
+        write_report(output_path, report)
     except (OSError, ValidationError, ValueError) as exc:
         print(f"synthesis stub failed: {exc}")
         return 1

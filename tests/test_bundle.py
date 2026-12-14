@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
+from unittest import mock
 
 from trusted_ai_environment.bundle_validate import (
     ValidationError,
@@ -622,6 +623,51 @@ class BundleValidationTests(unittest.TestCase):
             self.assertEqual(exit_code, 1)
             self.assertEqual(output_path.read_text(encoding="utf-8"), "Previous synthetic report.\n")
             self.assertEqual(list(Path(tmp).glob(".synthesis.md.*")), [])
+
+    def test_synthesis_cli_preserves_existing_report_when_replace_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle_dir = Path(tmp) / "bundle"
+            output_path = Path(tmp) / "synthesis.md"
+            create_fake_bundle(bundle_dir)
+            output_path.write_text("Previous synthetic report.\n", encoding="utf-8")
+
+            with mock.patch("trusted_ai_environment.synthesize_stub.os.replace", side_effect=OSError("replace failed")):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    exit_code = synthesize_main([str(bundle_dir), "--output", str(output_path)])
+
+            self.assertEqual(exit_code, 1)
+            self.assertEqual(output_path.read_text(encoding="utf-8"), "Previous synthetic report.\n")
+            self.assertEqual(list(Path(tmp).glob(".synthesis.md.*")), [])
+
+    def test_synthesis_cli_preserves_existing_report_mode(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle_dir = Path(tmp) / "bundle"
+            output_path = Path(tmp) / "synthesis.md"
+            create_fake_bundle(bundle_dir)
+            output_path.write_text("Previous synthetic report.\n", encoding="utf-8")
+            output_path.chmod(0o640)
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                exit_code = synthesize_main([str(bundle_dir), "--output", str(output_path)])
+
+            self.assertEqual(exit_code, 0)
+            self.assertEqual(output_path.stat().st_mode & 0o777, 0o640)
+
+    def test_synthesis_cli_preserves_output_symlink(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle_dir = Path(tmp) / "bundle"
+            target_path = Path(tmp) / "target.md"
+            output_path = Path(tmp) / "synthesis.md"
+            create_fake_bundle(bundle_dir)
+            target_path.write_text("Previous synthetic report.\n", encoding="utf-8")
+            output_path.symlink_to(target_path)
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                exit_code = synthesize_main([str(bundle_dir), "--output", str(output_path)])
+
+            self.assertEqual(exit_code, 0)
+            self.assertTrue(output_path.is_symlink())
+            self.assertIn("# Synthetic Synthesis Report", target_path.read_text(encoding="utf-8"))
 
     def test_synthesis_cli_rejects_output_inside_input_bundle(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
