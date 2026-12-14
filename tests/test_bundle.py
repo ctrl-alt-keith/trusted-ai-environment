@@ -7,6 +7,7 @@ import re
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from trusted_ai_environment.bundle_validate import (
     ValidationError,
@@ -599,6 +600,28 @@ class BundleValidationTests(unittest.TestCase):
             self.assertEqual(exit_code, 1)
             self.assertIn("bundle.contents.source_count must be", stdout.getvalue())
             self.assertEqual(output_path.read_text(encoding="utf-8"), original_report)
+
+    def test_synthesis_cli_preserves_existing_report_when_write_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle_dir = Path(tmp) / "bundle"
+            output_path = Path(tmp) / "synthesis.md"
+            create_fake_bundle(bundle_dir)
+            output_path.write_text("Previous synthetic report.\n", encoding="utf-8")
+            original_write = Path.write_text
+
+            def interrupted_write(path: Path, text: str, *, encoding: str) -> int:
+                if path == output_path or path.name.startswith(".synthesis.md."):
+                    original_write(path, "partial report", encoding=encoding)
+                    raise OSError("simulated write failure")
+                return original_write(path, text, encoding=encoding)
+
+            with mock.patch.object(Path, "write_text", interrupted_write):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    exit_code = synthesize_main([str(bundle_dir), "--output", str(output_path)])
+
+            self.assertEqual(exit_code, 1)
+            self.assertEqual(output_path.read_text(encoding="utf-8"), "Previous synthetic report.\n")
+            self.assertEqual(list(Path(tmp).glob(".synthesis.md.*")), [])
 
     def test_synthesis_cli_rejects_output_inside_input_bundle(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

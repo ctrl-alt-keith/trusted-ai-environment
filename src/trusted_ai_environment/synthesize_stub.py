@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+import os
 from pathlib import Path
+import tempfile
 from typing import Any
 
 from .bundle_validate import ValidationError, load_json, load_jsonl, validate_bundle
@@ -83,6 +85,18 @@ def build_report(bundle_dir: Path) -> str:
     return "\n".join(lines)
 
 
+def write_report(path: Path, report: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+    os.close(descriptor)
+    temporary_path = Path(temporary_name)
+    try:
+        temporary_path.write_text(report, encoding="utf-8")
+        os.replace(temporary_path, path)
+    finally:
+        temporary_path.unlink(missing_ok=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Generate a fake synthesis report.")
     parser.add_argument("bundle_dir", type=Path)
@@ -95,8 +109,7 @@ def main(argv: list[str] | None = None) -> int:
         output_path = args.output.resolve()
         if output_path == bundle_root or bundle_root in output_path.parents:
             raise ValueError("report output must be outside the input bundle")
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(report, encoding="utf-8")
+        write_report(args.output, report)
     except (OSError, ValidationError, ValueError) as exc:
         print(f"synthesis stub failed: {exc}")
         return 1
