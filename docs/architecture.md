@@ -8,9 +8,11 @@ text source -> item -> chunk -> arc finding -> synthesis report
 ```
 
 Only the evidence bundle is part of the durable contract. Chunks are the primary
-arc-worker input. Arc findings should cite chunks, and synthesis reports should
-cite findings or chunks, but findings and reports are outputs produced from
-evidence. They are intentionally not stored in the bundle in this MVP.
+arc-worker input. Findings and reports are outputs produced from evidence and
+are intentionally not stored in the bundle in this MVP. The current synthesis
+stub summarizes bundle counts and synthetic relation highlights; it does not
+produce arc findings or cite findings or chunks. Future analytical outputs
+should cite findings or chunks.
 
 ## Components
 
