@@ -23,7 +23,7 @@ JSONL_FILES = {
     "chunks.jsonl": "chunk.schema.json",
     "relations.jsonl": "relation.schema.json",
 }
-URL_PATTERN = re.compile(r"https?://[^\s)\"']+", re.IGNORECASE)
+URL_PATTERN = re.compile(r"https?://[^\s)>\"']+", re.IGNORECASE)
 SUPPORTED_DATE_TIME = re.compile(
     r"\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
     r"(?:\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])?\Z"

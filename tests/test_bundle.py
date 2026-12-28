@@ -514,6 +514,20 @@ class BundleValidationTests(unittest.TestCase):
                 self.assertTrue(contains_internal_url(f"See http://127.0.0.1{punctuation}"))
                 self.assertTrue(contains_internal_url(f"See http://[::1]{punctuation}"))
 
+    def test_public_safety_detects_angle_bracketed_internal_urls(self) -> None:
+        for internal_url in ("http://127.0.0.1", "http://[::1]", "http://localhost"):
+            with self.subTest(internal_url=internal_url), tempfile.TemporaryDirectory() as tmp:
+                bundle_dir = Path(tmp) / "bundle"
+                create_fake_bundle(bundle_dir)
+                sources = load_jsonl(bundle_dir / "sources.jsonl")
+                sources[0]["origin_ref"] = f"<{internal_url}>"
+                write_jsonl(bundle_dir / "sources.jsonl", sources)
+                write_checksums(bundle_dir)
+
+                errors = validate_bundle(bundle_dir)
+
+                self.assertIn("sources.jsonl: contains an internal-looking URL", errors)
+
     def test_public_safety_detects_decimal_and_hexadecimal_integer_loopbacks(self) -> None:
         self.assertTrue(contains_internal_url("http://0127/private"))
         self.assertTrue(contains_internal_url("http://0x7f000001/private"))
